@@ -14,7 +14,8 @@ Open http://localhost:4173. If using VS Code Live Server, open the project root 
 
 ## Features
 
-- Public research portal and system architecture.
+- Citizen-facing homepage, schematic regional safety views, filterable illustrative notices, bilingual awareness, local sample reports, a same-browser research review inbox and aggregate CSV exports.
+- Research portal and system architecture. Public and research navigation are separate; this prototype has no authentication or enforced access control.
 - Underground and opencast conceptual layouts, six sensor channels, live synthetic telemetry.
 - Edge threshold anomaly rules, simulated surface-link blackout and buffered sample count.
 - Weighted Dijkstra and seeded ant colony pathfinding; static route benchmark.
@@ -36,6 +37,7 @@ src/
   ml.js                   Regression training, evaluation and model registry
   ledger.js               Web Crypto audit chain
   visuals.js              Responsive canvas maps and charts
+  citizen.js              Citizen-facing pages and local reporting
 tests/
   core.test.js            Unit and integration checks
   browser-smoke.py         Optional Playwright browser smoke suite
