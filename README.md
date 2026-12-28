@@ -60,7 +60,7 @@ Set CHROMIUM_PATH if using an external Chromium installation.
 
 ## Deployment (later)
 
-Import this private repository into Vercel and choose framework preset **Other**. No build command, no credentials, root as output directory. Use HTTPS. No deployment is configured yet.
+Import this private repository into Vercel using its Git integration. The checked-in vercel.json configures the Other framework, npm run build, and dist output. Only index.html and src/ are published. No secrets or environment variables are required.
 
 ## Research limits
 
