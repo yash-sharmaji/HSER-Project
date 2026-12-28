@@ -1,1 +1,67 @@
-# HSER-Project
+# MineShield — Intelligent Mine Safety
+
+A lightweight, browser-based research prototype for mining hazard monitoring, dynamic evacuation, sensor placement and predictive analytics. The software uses synthetic mine layouts and telemetry by default. It is not a certified or operational mine safety system.
+
+## Run locally
+
+Requires Python 3 (for the static server) and Node.js 20+ (for tests). No runtime npm dependencies.
+
+```sh
+npm start
+```
+
+Open http://localhost:4173. If using VS Code Live Server, open the project root (not a raw file URL). HTTPS or localhost is required for browser Web Crypto.
+
+## Features
+
+- Public research portal and system architecture.
+- Underground and opencast conceptual layouts, six sensor channels, live synthetic telemetry.
+- Edge threshold anomaly rules, simulated surface-link blackout and buffered sample count.
+- Weighted Dijkstra and seeded ant colony pathfinding; static route benchmark.
+- Seeded genetic sensor placement with greedy and sequential baselines; sampled coverage/redundancy in two dimensions, illustrative costs.
+- Predictive laboratory: persistence, moving average, regularized lagged linear regression, seeded random forest regression. Models actually execute on each experiment. Chronological train/holdout split; one-step forecasts use prior observed target readings (not recursive long-horizon prediction).
+- CSV upload with sorted, unique ISO timestamps and complete numeric columns; 40–5,000 observations, maximum 2 MB. Download current dataset, predictions and run records.
+- Model registry with executable algorithm configurations and version history. New algorithm families require code changes; no arbitrary model execution or uploaded binaries.
+- Local browser experiment history (up to 30 runs) and SHA-256 hash-linked safety audit records. Hash chaining is not a distributed or immutable ledger; a browser owner can rewrite the entire chain.
+
+## Structure
+
+```
+index.html                Site shell
+src/
+  app.js                  UI, navigation and workflow orchestration
+  styles.css              Responsive institutional design
+  data.js                 Mine topologies, telemetry, CSV and local storage
+  algorithms.js           Graph routing and sensor-placement optimization
+  ml.js                   Regression training, evaluation and model registry
+  ledger.js               Web Crypto audit chain
+  visuals.js              Responsive canvas maps and charts
+tests/
+  core.test.js            Unit and integration checks
+  browser-smoke.py         Optional Playwright browser smoke suite
+```
+
+## Tests
+
+```sh
+npm test
+```
+
+Optional browser smoke tests:
+```sh
+pip install playwright
+python -m playwright install chromium
+python tests/browser-smoke.py
+```
+
+Set CHROMIUM_PATH if using an external Chromium installation.
+
+## Deployment (later)
+
+Import this private repository into Vercel and choose framework preset **Other**. No build command, no credentials, root as output directory. Use HTTPS. No deployment is configured yet.
+
+## Research limits
+
+All mine locations, geometry, sensor values, thresholds, worker counts and cost figures are illustrative. Do not use them for field safety decisions. Physical edge gateways, ML anomaly detection on embedded hardware, multi-day LSTM/GNN forecasting, genuine 3D placement, certified equipment, multi-organization Hyperledger Fabric, shared server-side storage and real field testing are future work. No affiliation, grant approval or operational authorization is claimed.
+
+The prototype uses a dependency-free modular ES-module architecture for portability and easy inspection. Data and experiment history are per browser only, and are lost when site storage is cleared. No telemetry or uploaded CSV is sent to a server by this application.

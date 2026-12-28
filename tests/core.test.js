@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mines,readings,isAlert,sampleDataset,parseCSV,toCSV} from '../src/data.js';
+import {safestRoute,antRoute,optimizePlacement} from '../src/algorithms.js';
+import {evaluateModels,defaultModels} from '../src/ml.js';
+import {addEntry,verifyLedger} from '../src/ledger.js';
+test('normal and hazard scenarios differ consistently',()=>{assert.equal(isAlert('methane',readings(1).methane),false);assert.equal(isAlert('methane',readings(1,'gas').methane),true)});
+test('routes avoid blocked exits and disconnected origin',()=>{const m=mines.underground;assert.equal(safestRoute(m).path.at(-1),'D');const r=safestRoute(m,['D']);assert.ok(!r.path.includes('D'));assert.equal(safestRoute(m,['C']),null);assert.ok(!antRoute(m,['D']).path.includes('D'))});
+test('placement is reproducible and includes greedy baseline',()=>{const a=optimizePlacement(mines.open,4,100),b=optimizePlacement(mines.open,4,100);assert.deepEqual(a,b);assert.equal(a.optimized.ids.length,4);assert.ok(a.optimized.score>=a.greedy.score);assert.ok(a.optimized.coverage<=1)});
+test('CSV roundtrip, rejects short and duplicate timestamp data',()=>{const d=sampleDataset();const p=parseCSV(toCSV(d));assert.deepEqual(p.data,d);assert.throws(()=>parseCSV('timestamp,a\n2026-01-01,1'));assert.throws(()=>parseCSV(toCSV([...d,d[0]])))});
+test('evaluation scores are computed on chronological holdout',()=>{const d=sampleDataset(),r=evaluateModels(d,'temperature',defaultModels,75);assert.equal(r.split,180);assert.equal(r.actual.length,60);assert.equal(r.labels[0],d[180].timestamp);for(const x of r.results){assert.equal(x.forecast.length,60);const rmse=Math.sqrt(x.forecast.reduce((s,v,i)=>s+(v-r.actual[i])**2,0)/60);assert.ok(Math.abs(rmse-x.rmse)<1e-9)}assert.ok(r.results.every((x,i)=>i===0||x.rmse>=r.results[i-1].rmse))});
+test('ledger verification detects changed event',async()=>{let a=await addEntry([],'Test','One');a=await addEntry(a,'Test','Two');assert.equal((await verifyLedger(a)).valid,true);a[0].detail='changed';assert.equal((await verifyLedger(a)).valid,false)});
