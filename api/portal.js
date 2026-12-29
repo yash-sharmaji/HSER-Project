@@ -1,5 +1,5 @@
-import { MongoClient } from "mongodb";
-import { randomBytes, randomInt, randomUUID, createHash } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
+import {getConnection,hash,hours,sessionCookie,sessionHash,issueSession} from "../server/auth.js";
 import { regions, hazards } from "../src/citizen.js";
 import { similar } from "../src/similarity.js";
 const env = process.env;
@@ -7,23 +7,6 @@ const moderator = "ysharma8502@gmail.com";
 const fail = (status, message) => {
   throw Object.assign(new Error(message), { status });
 };
-const hash = (s) => createHash("sha256").update(s).digest("hex");
-const hours = (n) => new Date(Date.now() + n * 3600000);
-let ready;
-async function connect() {
-  const client = await new MongoClient(env.MONGODB_URI, {
-    maxPoolSize: 5,
-    serverSelectionTimeoutMS: 5000,
-  }).connect();
-  const db = client.db("mineshield");
-  for (const name of ["sessions", "codes", "limits"])
-    await db
-      .collection(name)
-      .createIndex({ expires: 1 }, { expireAfterSeconds: 0 });
-  await db.collection("users").createIndex({ email: 1 }, { unique: true });
-  await db.collection("reports").createIndex({ created: -1 });
-  return { client, db };
-}
 async function mail(to, subject, text) {
   if (!env.RESEND_API_KEY || !env.MAIL_FROM)
     fail(503, "Email delivery is not configured.");
@@ -36,7 +19,11 @@ async function mail(to, subject, text) {
     body: JSON.stringify({ from: env.MAIL_FROM, to: [to], subject, text }),
     signal: AbortSignal.timeout(6000),
   });
-  if (!r.ok) fail(502, "Could not deliver email. Please try later.");
+  if (!r.ok) {
+    if (r.status === 403 && env.MAIL_FROM?.includes("@resend.dev"))
+      fail(502,"Email testing is limited to the Resend account address. Use Google sign-in.");
+    fail(502,"Could not deliver email. Please try later.");
+  }
 }
 export const roleFor = (user) =>
   user.email === moderator ? "Moderator" : user.admin ? "Admin" : "Citizen";
@@ -56,7 +43,7 @@ export default async function handler(req, res) {
       if (!env.MONGODB_URI || /<db_password>|<password>/.test(env.MONGODB_URI))
         return res.status(503).json({stage:"configuration"});
       try {
-        const {db} = await (ready ??= connect().catch(error => {ready=null;throw error}));
+        const {db} = await getConnection();
         await db.command({ping:1});
         return send({stage:"connected"});
       } catch (error) {
@@ -87,25 +74,13 @@ export default async function handler(req, res) {
       summary,
     } = req.body || {};
     if (!env.MONGODB_URI) fail(503, "Account service awaiting MongoDB setup.");
-    const { client, db } = await (ready ??= connect().catch((err) => {
-      ready = null;
-      throw err;
-    }));
+    const { client, db } = await getConnection();
     const users = db.collection("users"),
       reports = db.collection("reports"),
       sessions = db.collection("sessions"),
       codes = db.collection("codes");
-    const cookie = (value, ttl) =>
-      res.setHeader(
-        "Set-Cookie",
-        "__Host-ms=" +
-          value +
-          "; Secure; HttpOnly; Path=/; SameSite=Strict; Max-Age=" +
-          ttl,
-      );
-    const sessionKey = hash(
-      req.headers.cookie?.match(/(?:^|; )__Host-ms=([^;]+)/)?.[1] || "",
-    );
+    const cookie = (value,ttl) => res.setHeader("Set-Cookie",sessionCookie(value,ttl));
+    const sessionKey = sessionHash(req);
     async function limit(key, cap, minutes) {
       const bucket = Math.floor(Date.now() / (60000 * minutes));
       const n = await db
@@ -178,13 +153,7 @@ export default async function handler(req, res) {
         },
         { upsert: true },
       );
-      const token = randomBytes(32).toString("hex");
-      await sessions.insertOne({
-        _id: hash(token),
-        email: address,
-        expires: hours(8),
-      });
-      cookie(token, 28800);
+      res.setHeader("Set-Cookie",await issueSession(db,address,req));
       return send({});
     }
     const session = await sessions.findOne({

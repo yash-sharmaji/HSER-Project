@@ -46,3 +46,29 @@ test('route pointer interpolates along route segments without crossing blocked n
  for(let k=0;k<=20;k++){const point=routePosition(m,r,k/20);assert.ok(r.path.slice(1).some((id,i)=>{let a=m.nodes.find(n=>n.id===r.path[i]),b=m.nodes.find(n=>n.id===id);return Math.abs(Math.hypot(point.x-a.x,point.y-a.y)+Math.hypot(point.x-b.x,point.y-b.y)-Math.hypot(a.x-b.x,a.y-b.y))<1e-6}));}
 });
 test('public homepage has just one contact section and no redundant cards',()=>{const html=citizenPages.home();assert.equal((html.match(/id="contacts"/g)||[]).length,1);assert.ok(!html.includes('Community participation')&&!html.includes('Research at MineShield'));assert.equal(canResearch(),false)});
+import {googleIdentity,challenge,randomToken,secureEqual} from '../server/google.js';
+import {sessionCookie} from '../server/auth.js';
+test('Google identity requires verified authoritative email and matching nonce',()=>{
+ const n=randomToken(),valid={sub:'12345',email:'ysharma8502@gmail.com',email_verified:true,nonce:n};
+ assert.deepEqual(googleIdentity(valid,n),{email:valid.email,sub:valid.sub});
+ assert.equal(googleIdentity({...valid,email_verified:false},n),null);
+ assert.equal(googleIdentity(valid,'wrong'),null);
+ assert.equal(googleIdentity({...valid,email:'someone@nitjsr.ac.in'},n),null);
+ assert.equal(googleIdentity({...valid,email:'someone@nitjsr.ac.in',hd:'nitjsr.ac.in'},n)?.email,'someone@nitjsr.ac.in');
+ assert.equal(googleIdentity({...valid,email:'someone@nitjsr.ac.in',hd:'another.org'},n),null);
+ assert.equal(challenge(n).length,43);assert.ok(secureEqual(n,n));assert.ok(!secureEqual(n,''));
+ assert.match(sessionCookie('token',28800),/Secure; HttpOnly; Path=\/; SameSite=Strict/);
+});
+import {linkGoogleUser} from '../server/google.js';
+test('Google account linking does not reset existing admin or account ID',async()=>{
+ const record={_id:'existing-id',email:'admin@gmail.com',admin:true,subscribed:true};
+ const users={findOne:async()=>null,findOneAndUpdate:async(filter,update,opts)=>{
+  assert.equal(filter.email,record.email);assert.equal(update.$setOnInsert.admin,false);
+  assert.equal(update.$set.googleSub,'google-123');assert.equal(opts.upsert,true);
+  assert.deepEqual(Object.keys(update.$set),['googleSub']);
+  return {...record,...update.$set};
+ }};
+ const result=await linkGoogleUser(users,{email:record.email,sub:'google-123'});
+ assert.equal(result._id,record._id);assert.equal(result.admin,true);assert.equal(result.subscribed,true);
+ await assert.rejects(()=>linkGoogleUser({...users,findOne:async()=>({...record,email:'other@gmail.com'})},{email:record.email,sub:'google-123'}));
+});

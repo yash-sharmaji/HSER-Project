@@ -131,3 +131,10 @@ dialog p,#awareness>p{margin-top:14px}
 #ledgerState{font-size:25px}
 @media(max-width:600px){.audit-timeline{padding-left:7px}.audit-timeline li{padding-left:15px}.audit-record{padding:12px}.audit-hashes{grid-template-columns:1fr;gap:3px}.audit-hashes dd{margin-bottom:8px}.audit-controls{align-items:stretch}.audit-controls>*{width:100%}.chart{height:275px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+.google-signin{display:inline-flex;align-items:center;justify-content:center;gap:12px;margin:16px 0;background:#fff;color:#243746;border:1px solid #aabac4;min-height:48px;padding:11px 17px;font-weight:600}
+.google-signin:hover{background:#f5f8fa;color:#18354c;border-color:#718d9f}
+.google-mark{font-weight:800;font-size:21px;color:#4285f4}
+.email-signin{border-top:1px solid var(--line);padding-top:16px;margin-top:10px}
+.email-signin summary{cursor:pointer;color:var(--navy);font-weight:600}
+.email-signin .report-form{margin-top:16px}

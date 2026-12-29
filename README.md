@@ -85,3 +85,9 @@ The research workspace, including its direct hash routes, is hidden and gated fo
 Research algorithms and synthetic examples remain browser-side code. The workspace is a UI restriction for those public algorithms, not a private data delivery service. On-device experiment history and ledger records now use separate namespaces for staff accounts and demo sessions. Older unscoped experiment records remain in browser storage and are not copied into a demo or user account automatically. Do not store confidential field data in browser storage.
 
 The evacuation pointer follows the computed path by distance; sensor placement animates the final optimized nodes and displays the recorded generation coverage history. Reduced-motion preferences disable these animations. The local ledger timeline can be filtered by event type and verifies the whole chain.
+
+## Google sign-in (preview)
+
+Create a Web application OAuth client in Google Cloud Console with the External audience and basic OpenID/email access. Use the stable Vercel preview alias rather than a changing deployment URL. Add the exact callback URL (HTTPS, /api/google) to Authorized redirect URIs. In Vercel Preview environment configure GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and GOOGLE_REDIRECT_URI. Keep the secret server-side. Redeploy after changes. If the consent screen is in Testing, add the intended Google accounts as test users. Google Workspace organizational policy may restrict external apps.
+
+The authorization code flow uses PKCE, one-time state, nonce, verified Google ID tokens and the existing HttpOnly session cookie. Google-hosted verified email addresses link to existing MineShield accounts, retaining their report IDs and roles. The original OTP method remains available for configured recipients; Google login does not enable Resend email delivery to arbitrary addresses. No production deployment has been made.

@@ -6,6 +6,21 @@ let me = null,
   email = "",
   message = "",
   feed = [];
+const googleMessages = {
+  "google-config":"Google sign-in is awaiting configuration. Demo accounts remain available.",
+  "google-invalid":"The Google sign-in attempt expired or was invalid. Please try again.",
+  "google-cancelled":"Google sign-in was cancelled.",
+  "google-email":"Use a Gmail or Google Workspace email verified by Google.",
+  "google-rate":"Too many sign-in attempts. Wait a few minutes and try again.",
+  "google-failed":"Google sign-in could not be completed. Please try again or contact website support."
+};
+if(typeof location!=="undefined"){
+  const url=new URL(location.href),result=url.searchParams.get("auth");
+  if(Object.hasOwn(googleMessages,result)){
+    message=googleMessages[result];url.searchParams.delete("auth");
+    history.replaceState(null,"",url);
+  }
+}
 const users = [
   { id: "A", email: "officer@example.test", admin: true },
   { id: "B", email: "resident@example.test", admin: false },
@@ -61,9 +76,9 @@ export async function refresh() {
   }
 }
 const login =
-  () => `<div class="info-grid"><form class="panel report-form" id="access"><h2>Email sign-in</h2><label class="field">Email<input name="email" type="email" required value="${e(email)}" ${email ? "readonly" : ""}></label>
+  () => `<div class="info-grid"><section class="panel"><h2>Sign in to MineShield</h2><p>Use your Google account to report concerns and manage your updates.</p><a class="btn google-signin" href="/api/google"><span aria-hidden="true" class="google-mark">G</span> Continue with Google</a><details class="email-signin" ${email ? "open" : ""}><summary>Use email verification code</summary><p class="muted small">Available for configured email recipients.</p><form class="report-form" id="access"><label class="field">Email<input name="email" type="email" required value="${e(email)}" ${email ? "readonly" : ""}></label>
  ${email ? '<label class="field">Verification code<input required name="code" inputmode="numeric" autocomplete="one-time-code"></label>' : ""}
- <button class="btn primary">${email ? "Verify code" : "Email me a code"}</button>${email ? button("Change email", "reset") : ""}</form>
+ <button class="btn primary">${email ? "Verify code" : "Email me a code"}</button>${email ? button("Change email", "reset") : ""}</form></details></section>
  <section class="panel"><h2>Explore a demo role</h2><p>Try each view with fictional accounts. Changes last until refresh and cannot affect real users.</p><div class="actions">${["Citizen", "Admin", "Moderator"].map((r) => button(r, "demo", r)).join("")}</div></section></div>`;
 function workspace() {
   const staff = me.role !== "Citizen";
