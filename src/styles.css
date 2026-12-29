@@ -138,3 +138,9 @@ dialog p,#awareness>p{margin-top:14px}
 .email-signin{border-top:1px solid var(--line);padding-top:16px;margin-top:10px}
 .email-signin summary{cursor:pointer;color:var(--navy);font-weight:600}
 .email-signin .report-form{margin-top:16px}
+
+/* MineShield emblem — a mine helmet and shield in the existing navy/green palette. */
+.brand-logo{width:52px;height:52px;object-fit:contain;flex:0 0 auto;animation:logo-enter .65s cubic-bezier(.2,.65,.3,1) both}
+@keyframes logo-enter{from{opacity:0;transform:translateY(-4px) scale(.88)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:600px){.brand-logo{width:46px;height:46px}}
+@media(prefers-reduced-motion:reduce){.brand-logo{animation:none}}
