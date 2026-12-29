@@ -106,3 +106,28 @@ dialog p,#awareness>p{margin-top:14px}
 .citizen-notice button{margin-top:auto;align-self:start}
 #research,#awareness{padding:24px 0}
 #account,.info-grid>*{min-width:0}
+
+/* Research workspace refinement */
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #527b9b;outline-offset:3px}
+.panel,.stat,.sensor{transition:border-color .2s ease,box-shadow .2s ease}
+.panel:hover{border-color:#bacbd3}
+.btn{transition:background-color .2s ease,border-color .2s ease,box-shadow .2s ease}
+.btn:hover{box-shadow:0 3px 10px #18354c18}
+.chart,.mine-map{border:1px solid #dbe6eb;border-radius:8px;background:#f8fafb}
+.work-main .page-head{margin-bottom:24px}
+.bar i{background:linear-gradient(90deg,#31664e,#6fa78b);transition:width .65s ease}
+#coverageProgress{margin-top:12px;font-variant-numeric:tabular-nums}
+.audit-controls{margin-bottom:24px;align-items:end}
+.audit-timeline{list-style:none;margin:0;padding:0 0 0 14px}
+.audit-timeline li{position:relative;padding:0 0 20px 24px;border-left:2px solid #d8e4e0}
+.audit-timeline li:last-child{border-color:transparent;padding-bottom:0}
+.audit-marker{position:absolute;width:14px;height:14px;top:18px;left:-8px;border-radius:50%;background:#31664e;border:3px solid #e4f0e9}
+.audit-record{background:#f8fafb;border:1px solid #d9e3e8;border-radius:8px;padding:17px}
+.audit-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;color:var(--muted);font-size:14px}
+.audit-record h3{margin:12px 0;font-size:18px;overflow-wrap:anywhere}
+.audit-hashes{display:grid;grid-template-columns:112px minmax(0,1fr);gap:8px 14px;margin:0;font-size:14px;align-items:baseline}
+.audit-hashes dt{color:var(--muted)}.audit-hashes dd{margin:0;overflow-wrap:anywhere;color:#315f4e}.audit-hashes code{font-size:12px}
+#ledgerState{font-size:25px}
+@media(max-width:600px){.audit-timeline{padding-left:7px}.audit-timeline li{padding-left:15px}.audit-record{padding:12px}.audit-hashes{grid-template-columns:1fr;gap:3px}.audit-hashes dd{margin-bottom:8px}.audit-controls{align-items:stretch}.audit-controls>*{width:100%}.chart{height:275px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}

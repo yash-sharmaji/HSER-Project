@@ -228,10 +228,7 @@ function home() {
     regionView() +
     '</section><section class="public-section"><div class="section-heading"><div><h2>Safety notices</h2><p>Example notices only; none represents a verified incident or live alert.</p></div><a class="text-link" href="#regional">View all notices →</a></div>' +
     noticeList(notices.slice(0, 3)) +
-    '</section><section class="public-help"><div><h2>Community participation</h2><p>Mining hazards can affect workers, households, surrounding settlements and livelihoods. Early communication and safety awareness are central to this research.</p><a class="text-link" href="#awareness">Learn about safety →</a></div><div><h2>Research at MineShield</h2><p>Explore the proposed research objectives, sensor monitoring, evacuation, optimization and predictive analytics.</p><div class="actions compact">' +
-    link("research", "Research objectives", "outline") +
-    link("dashboard", "Research dashboard") +
-    "</div></div></section>" +
+    '</section>' +
     emergency +
     awareness() +
     "</div>"
@@ -389,11 +386,7 @@ function reports() {
           .join("") +
         '</div><button class="btn outline" id="exportPublic">Download summary CSV</button>',
     ) +
-    panel(
-      "Research outputs",
-      "Learn about the proposed project.",
-      '<div class="tool-grid"><a href="#research"><strong>Research objectives</strong><span>Methodology and scope →</span></a><a href="#architecture"><strong>System architecture</strong><span>Technology components →</span></a><a href="#awareness"><strong>Safety resources</strong><span>Community awareness →</span></a></div>',
-    ) +
+    panel("Safety resources", "", '<a class="text-link" href="#awareness">Community awareness and safety education →</a>') +
     "</div>"
   );
 }

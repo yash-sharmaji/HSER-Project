@@ -35,3 +35,14 @@ test('alert appears once and clears',()=>{
  for(let i=0;i<2;i++)sensorNotice('east',[['water',72,'cm']]);
  assert.equal(notices.length,before+1);sensorNotice('east',[]);assert.equal(notices.length,before)
 });
+import {routePosition} from '../src/visuals.js';
+import {canResearch} from '../src/accounts.js';
+test('route pointer interpolates along route segments without crossing blocked nodes',()=>{
+ const m=mines.underground,r=safestRoute(m,['D']);
+ const a=m.nodes.find(n=>n.id===r.path[0]),b=m.nodes.find(n=>n.id===r.path.at(-1));
+ assert.deepEqual(routePosition(m,r,0),{x:a.x,y:a.y});
+ assert.deepEqual(routePosition(m,r,1),{x:b.x,y:b.y});
+ assert.equal(routePosition(m,null,.5),null);
+ for(let k=0;k<=20;k++){const point=routePosition(m,r,k/20);assert.ok(r.path.slice(1).some((id,i)=>{let a=m.nodes.find(n=>n.id===r.path[i]),b=m.nodes.find(n=>n.id===id);return Math.abs(Math.hypot(point.x-a.x,point.y-a.y)+Math.hypot(point.x-b.x,point.y-b.y)-Math.hypot(a.x-b.x,a.y-b.y))<1e-6}));}
+});
+test('public homepage has just one contact section and no redundant cards',()=>{const html=citizenPages.home();assert.equal((html.match(/id="contacts"/g)||[]).length,1);assert.ok(!html.includes('Community participation')&&!html.includes('Research at MineShield'));assert.equal(canResearch(),false)});

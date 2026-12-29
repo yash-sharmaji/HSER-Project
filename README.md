@@ -14,7 +14,7 @@ Open http://localhost:4173. If using VS Code Live Server, open the project root 
 
 ## Features
 
-- Public district reports, sensor notices and bilingual awareness. Research remains public.
+- Public district reports, sensor notices and bilingual awareness. Research workspace requires staff access.
 - Email sign-in, private reporting, staff review and moderator-managed administrator roles.
 - Underground and opencast conceptual layouts, six sensor channels, live synthetic telemetry.
 - Edge threshold anomaly rules, simulated surface-link blackout and buffered sample count.
@@ -77,3 +77,11 @@ For real accounts set server environment variables in Vercel and redeploy over H
 Verify your email with the eight-digit code. Only ysharma8502@gmail.com manages administrators. Other accounts must sign in before promotion. Test permission changes with a second account. Check the logged-out report list before and after approval. Never copy personal details into public summaries.
 
 Three submissions per account per hour. Text similarity screens recent duplicates for 24 hours. Lists show the latest 100 reports. Opt-in email covers verified reports only. Delivery runs inline without retries. Add a queue before wider use. Sensor notices reflect simulated data in the current browser only.
+
+## Research workspace access and motion
+
+The research workspace, including its direct hash routes, is hidden and gated for visitors and Citizen accounts. Real staff navigation checks the server session and current administrator/moderator permissions through the researchAccess action. Existing report review and administrator management remain enforced by the API. Demo staff roles are intentionally accessible for presentations and cannot exercise real backend privileges.
+
+Research algorithms and synthetic examples remain browser-side code. The workspace is a UI restriction for those public algorithms, not a private data delivery service. On-device experiment history and ledger records now use separate namespaces for staff accounts and demo sessions. Older unscoped experiment records remain in browser storage and are not copied into a demo or user account automatically. Do not store confidential field data in browser storage.
+
+The evacuation pointer follows the computed path by distance; sensor placement animates the final optimized nodes and displays the recorded generation coverage history. Reduced-motion preferences disable these animations. The local ledger timeline can be filtered by event type and verifies the whole chain.

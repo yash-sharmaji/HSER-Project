@@ -20,6 +20,15 @@ const reports = [
     members: { email: "resident@example.test" },
   },
 ];
+export const canResearch = () => !!me && ["Admin", "Moderator"].includes(me.role);
+export const researchScope = () => canResearch() ? (demo ? "demo" : "staff:" + me.email) : null;
+export async function confirmResearchAccess() {
+  if (!canResearch()) return false;
+  if (demo) return true;
+  const current = me;
+  try { await api("researchAccess"); return me === current; }
+  catch { if (me === current) me = null; return false; }
+}
 const label = (id) => regions.find((r) => r[0] === id)?.[1];
 const button = (name, action, id = "") =>
   `<button class="btn outline" data-act="${action}" data-id="${e(id)}">${e(name)}</button>`;
@@ -58,7 +67,7 @@ const login =
  <section class="panel"><h2>Explore a demo role</h2><p>Try each view with fictional accounts. Changes last until refresh and cannot affect real users.</p><div class="actions">${["Citizen", "Admin", "Moderator"].map((r) => button(r, "demo", r)).join("")}</div></section></div>`;
 function workspace() {
   const staff = me.role !== "Citizen";
-  return `<section class="panel"><h2>${demo ? "Demo · " : ""}${me.role}</h2><p>${e(me.email)}</p><div class="actions">${button(me.subscribed ? "Unsubscribe from updates" : "Subscribe to report updates", "subscribe")} ${button(demo ? "Exit demo" : "Sign out", "logout")}<a class="btn primary" href="#report">File a concern</a></div></section>
+  return `<section class="panel"><h2>${demo ? "Demo · " : ""}${me.role}</h2><p>${e(me.email)}</p><div class="actions">${button(me.subscribed ? "Unsubscribe from updates" : "Subscribe to report updates", "subscribe")} ${button(demo ? "Exit demo" : "Sign out", "logout")}<a class="btn primary" href="#report">File a concern</a>${staff ? '<a class="btn primary" href="#dashboard">Research Dashboard →</a>' : ""}</div></section>
  ${
    me.role === "Moderator"
      ? `<section class="panel"><h2>Manage administrators</h2>${

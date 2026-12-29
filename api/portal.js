@@ -197,6 +197,10 @@ export default async function handler(req, res) {
     const role = roleFor(user),
       staff = role !== "Citizen";
     const valid = typeof id === "string" && /^[a-f0-9-]{36}$/.test(id);
+    if (action === "researchAccess") {
+      if (!staff) fail(403, "Research access requires an administrator or moderator.");
+      return send({ role });
+    }
     if (action === "me")
       return send({
         role,
