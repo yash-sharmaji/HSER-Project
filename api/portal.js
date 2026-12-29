@@ -52,6 +52,22 @@ export default async function handler(req, res) {
   res.setHeader("Cache-Control", "private, no-store");
   const send = (data) => res.status(200).json(data);
   try {
+    if (req.method === "GET" && env.VERCEL_ENV === "preview") {
+      if (!env.MONGODB_URI || /<db_password>|<password>/.test(env.MONGODB_URI))
+        return res.status(503).json({stage:"configuration"});
+      try {
+        const {db} = await (ready ??= connect().catch(error => {ready=null;throw error}));
+        await db.command({ping:1});
+        return send({stage:"connected"});
+      } catch (error) {
+        const stage = /authenticat/i.test(error.message) ? "authentication" :
+          error.code === 13 ? "permissions" :
+          error.name === "MongoParseError" ? "format" :
+          error.name === "MongoServerSelectionError" ? "network" :
+          /querySrv|ENOTFOUND/.test(error.message) ? "dns" : "database";
+        return res.status(503).json({stage});
+      }
+    }
     if (
       req.method !== "POST" ||
       req.headers["x-mineshield"] !== "1" ||
