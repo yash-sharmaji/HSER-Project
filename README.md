@@ -4,7 +4,7 @@ A lightweight, browser-based research prototype for mining hazard monitoring, dy
 
 ## Run locally
 
-Requires Python 3 (for the static server) and Node.js 20+ (for tests). No runtime npm dependencies.
+Requires Python 3 for static demos and Node.js 20+ for tests and the API. Run `npm ci` first.
 
 ```sh
 npm start
@@ -14,8 +14,8 @@ Open http://localhost:4173. If using VS Code Live Server, open the project root 
 
 ## Features
 
-- Citizen-facing homepage, schematic regional safety views, filterable illustrative notices, bilingual awareness, local sample reports, a same-browser research review inbox and aggregate CSV exports.
-- Research portal and system architecture. Public and research navigation are separate; this prototype has no authentication or enforced access control.
+- Public district reports, sensor notices and bilingual awareness. Research remains public.
+- Email sign-in, private reporting, staff review and moderator-managed administrator roles.
 - Underground and opencast conceptual layouts, six sensor channels, live synthetic telemetry.
 - Edge threshold anomaly rules, simulated surface-link blackout and buffered sample count.
 - Weighted Dijkstra and seeded ant colony pathfinding; static route benchmark.
@@ -64,6 +64,16 @@ Import this private repository into Vercel using its Git integration. The checke
 
 ## Research limits
 
-All mine locations, geometry, sensor values, thresholds, worker counts and cost figures are illustrative. Do not use them for field safety decisions. Physical edge gateways, ML anomaly detection on embedded hardware, multi-day LSTM/GNN forecasting, genuine 3D placement, certified equipment, multi-organization Hyperledger Fabric, shared server-side storage and real field testing are future work. No affiliation, grant approval or operational authorization is claimed.
+All mine locations, geometry, sensor values, thresholds, worker counts and cost figures are illustrative. Do not use them for field safety decisions. Physical edge gateways, ML anomaly detection on embedded hardware, multi-day LSTM/GNN forecasting, genuine 3D placement, certified equipment, multi-organization Hyperledger Fabric, real field testing are future work. No affiliation, grant approval or operational authorization is claimed.
 
-The prototype uses a dependency-free modular ES-module architecture for portability and easy inspection. Data and experiment history are per browser only, and are lost when site storage is cleared. No telemetry or uploaded CSV is sent to a server by this application.
+## Accounts on Vercel
+
+Use Account to try Citizen, Admin and Moderator. Demo changes survive switching roles within one tab and reset on reload. Use fictional details only. The static server runs demos only. Research experiments stay in the browser.
+
+For real accounts set server environment variables in Vercel and redeploy over HTTPS. Use separate preview credentials.
+- MONGODB_URI for a transaction-capable MongoDB Atlas replica set with read/write and index access to mineshield. Allow network access from the deployment.
+- RESEND_API_KEY and MAIL_FROM for a verified sender.
+
+Verify your email with the eight-digit code. Only ysharma8502@gmail.com manages administrators. Other accounts must sign in before promotion. Test permission changes with a second account. Check the logged-out report list before and after approval. Never copy personal details into public summaries.
+
+Three submissions per account per hour. Text similarity screens recent duplicates for 24 hours. Lists show the latest 100 reports. Opt-in email covers verified reports only. Delivery runs inline without retries. Add a queue before wider use. Sensor notices reflect simulated data in the current browser only.

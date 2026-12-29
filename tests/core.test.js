@@ -10,7 +10,28 @@ test('placement is reproducible and includes greedy baseline',()=>{const a=optim
 test('CSV roundtrip, rejects short and duplicate timestamp data',()=>{const d=sampleDataset();const p=parseCSV(toCSV(d));assert.deepEqual(p.data,d);assert.throws(()=>parseCSV('timestamp,a\n2026-01-01,1'));assert.throws(()=>parseCSV(toCSV([...d,d[0]])))});
 test('evaluation scores are computed on chronological holdout',()=>{const d=sampleDataset(),r=evaluateModels(d,'temperature',defaultModels,75);assert.equal(r.split,180);assert.equal(r.actual.length,60);assert.equal(r.labels[0],d[180].timestamp);for(const x of r.results){assert.equal(x.forecast.length,60);const rmse=Math.sqrt(x.forecast.reduce((s,v,i)=>s+(v-r.actual[i])**2,0)/60);assert.ok(Math.abs(rmse-x.rmse)<1e-9)}assert.ok(r.results.every((x,i)=>i===0||x.rmse>=r.results[i-1].rmse))});
 test('ledger verification detects changed event',async()=>{let a=await addEntry([],'Test','One');a=await addEntry(a,'Test','Two');assert.equal((await verifyLedger(a)).valid,true);a[0].detail='changed';assert.equal((await verifyLedger(a)).valid,false)});
-import {createReport,summaries,notices,citizenPages} from '../src/citizen.js';
+import {summaries,notices,citizenPages} from '../src/citizen.js';
 test('citizen summaries are derived from synthetic notices',()=>{assert.equal(summaries().reduce((n,r)=>n+r.illustrative_notices,0),notices.length);assert.equal(summaries().length,5)});
-test('local report validates region, type and description',()=>{const r=createReport({region:'dhanbad',type:'Gas or smoke',description:'Sample warning in a test zone'},new Date('2026-01-01'),'abcdef12-1234');assert.equal(r.id,'MS-ABCDEF12');assert.match(r.status,/not sent/);assert.throws(()=>createReport({region:'bad',type:'Gas or smoke',description:'Invalid'}));assert.throws(()=>createReport({region:'dhanbad',type:'Gas or smoke',description:'x'}))});
 test('all public routes render meaningful content',()=>{for(const fn of Object.values(citizenPages)){const html=fn();assert.match(html,/<h1>/);assert.ok(html.length>500);}});
+import {roleFor,published} from '../api/portal.js';
+import {similar} from '../src/similarity.js';
+import {sensorNotice} from '../src/citizen.js';
+test('only exact owner gets moderator',()=>{
+ assert.equal(roleFor({email:'ysharma8502@gmail.com'}),'Moderator');
+ assert.equal(roleFor({email:'other',admin:true}),'Admin');
+ assert.equal(roleFor({email:'other',role:'Moderator'}),'Citizen');
+});
+test('projection excludes private data and unapproved text',()=>{
+ const r={region:'east',category:'Other',status:'Pending',summary:'Private',members:{email:'person'},details:'sensitive'};
+ assert.deepEqual(published(r),{region:'east',category:'Other',status:'Pending',summary:''});
+ assert.equal(published({...r,status:'Verified'}).summary,'Private')
+});
+test('similarity handles punctuation and small edits',()=>{
+ assert.ok(similar('Smoke rising near the old pump','Smoke rising near the old pumps!'));
+ assert.ok(!similar('Smoke near ramp','Water in pit'));
+});
+test('alert appears once and clears',()=>{
+ const before=notices.length;
+ for(let i=0;i<2;i++)sensorNotice('east',[['water',72,'cm']]);
+ assert.equal(notices.length,before+1);sensorNotice('east',[]);assert.equal(notices.length,before)
+});
